@@ -60,6 +60,7 @@ test "从发布包使用公开接口" {
     run("test", "consumer", "--target", "js", "--deny-warn", cwd=workspace)
     run("build", "library/bridge", "--target", "js", "--release", cwd=workspace)
     # 同时核验本地 npm 归档；消费者直接导入编译核心，无需安装工具链或依赖。
+    subprocess.run([shutil.which("node"), "scripts/build-sdk.mjs"], cwd=ROOT, check=True)
     npm = shutil.which("npm")
     packed = subprocess.check_output([npm, "pack", "--json", "--ignore-scripts", "--cache",
         str(ROOT / "_build" / "npm-cache"), "--pack-destination", str(archive.parent)],

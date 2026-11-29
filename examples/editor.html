@@ -12,9 +12,11 @@
   .inline input { width: auto; } #status { min-height: 2em; }
 </style>
 <h1>Moon Emmet 编辑器示例</h1>
-<p>输入缩写查看结果，或在编辑区域选中一段缩写后展开。所有生成结果均作为文本显示。</p>
+<p>选中缩写后按 Ctrl+Enter 展开；选中已有文本后按 Alt+Enter，用上方缩写包裹。展开后可输入属性值，再按 Tab 跳到下一占位。</p>
 <label for="source">缩写</label>
 <input id="source" value="ul>li.item$*3>a{链接$}">
+<label for="context">父元素标签（可选）</label>
+<input id="context" placeholder="例如 ul、tr 或 span">
 <select id="mode" aria-label="输出模式"><option value="editor">HTML 与光标</option><option value="css">CSS</option></select>
 <label class="inline"><input id="pretty" type="checkbox">格式化 HTML</label>
 <button id="preview">查看结果</button>
@@ -23,7 +25,7 @@
 <textarea id="document" spellcheck="false">说明😀
 a[href=""]
 结束</textarea>
-<button id="replace">展开选中缩写</button><button id="next" disabled>下一个占位</button>
+<button id="replace">展开选中缩写</button><button id="wrap">用上方缩写包裹选区</button><button id="next" disabled>下一个占位</button>
 <p id="status" role="status" aria-live="polite"></p>
 <script type="module" src="./editor-ui.mjs"></script>
 </html>

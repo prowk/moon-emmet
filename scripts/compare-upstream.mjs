@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import emmet from 'emmet';
-import { html, css } from '../_build/js/release/build/bridge/bridge.js';
+import { html, css, expand } from '../_build/js/release/build/bridge/bridge.js';
 
 // 用共同支持的配置比较真实上游结果；不把上游全部能力纳入兼容承诺。
 const options = { 'output.format': false, 'output.field': (_index, placeholder) => placeholder,
@@ -25,8 +25,16 @@ for (const source of styles) {
   assert.equal(actual.ok, true, source);
   assert.equal(declarations(actual.css), declarations(emmet(source, { type: 'stylesheet', options })), source);
 }
+for (const context of ['ul', 'span']) {
+  const actual = JSON.parse(expand('.item', JSON.stringify({ context })));
+  assert.equal(actual.html, emmet('.item', { type: 'markup', options, context: { name: context } }));
+}
+for (const source of ['article>h2{标题}+p', 'ul>li*2', '(ul>li*2)*2']) {
+  const actual = JSON.parse(expand(source, JSON.stringify({ mode: 'wrap', text: '正文' })));
+  assert.equal(actual.html, emmet(source, { type: 'markup', options, text: '正文' }), source);
+}
 // 明确保留的差异：输出转义、布尔属性样式和未知 CSS 的严格拒绝。
 assert.equal(JSON.parse(html('p{<&}')).html, '<p>&lt;&amp;</p>');
 assert.equal(JSON.parse(html('input[disabled]')).html, '<input type="text" disabled>');
 assert.equal(JSON.parse(css('unknown10')).ok, false);
-console.log(`Emmet 2.4.11 对照通过：${markup.length} 个 HTML、${styles.length} 个 CSS 用例`);
+console.log(`Emmet 2.4.11 对照通过：${markup.length} 个 HTML、${styles.length} 个 CSS、5 个上下文与包裹用例`);

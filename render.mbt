@@ -53,16 +53,20 @@ fn Renderer::nodes(
   index : Int32,
   total : Int32,
   inline : Bool,
+  last_repeat : Bool,
 ) -> Result[Unit, ExpansionError] {
   for node in nodes {
     for iteration in 1..<=node.repeat_count {
+      let use_literal = last_repeat && iteration == node.repeat_count
       let (index, total) = if node.explicit_repeat {
         (iteration, node.repeat_count)
       } else {
         (index, total)
       }
       if node.is_text {
-        if self.collect_stops && node.text == "" && node.literal_text == "" {
+        if self.collect_stops &&
+          node.text == "" &&
+          (node.literal_text == "" || !use_literal) {
           self.stops.push(self.length)
         }
         let text = match numbered(node.text, index, total) {
@@ -70,11 +74,14 @@ fn Renderer::nodes(
           Err(e) => return Err(e)
         }
         self.write(escape_html(text))
-        self.write(escape_html(node.literal_text))
+        if use_literal {
+          self.write(escape_html(node.literal_text))
+        }
         continue
       }
       if node.tag == "" {
-        match self.nodes(node.children, depth, index, total, inline) {
+        match
+          self.nodes(node.children, depth, index, total, inline, use_literal) {
           Ok(_) => ()
           Err(e) => return Err(e)
         }
@@ -119,7 +126,7 @@ fn Renderer::nodes(
       self.write(">")
       if self.collect_stops &&
         node.text == "" &&
-        node.literal_text == "" &&
+        (node.literal_text == "" || !use_literal) &&
         node.children.length() == 0 {
         self.stops.push(self.length)
       }
@@ -128,12 +135,22 @@ fn Renderer::nodes(
         Err(e) => return Err(e)
       }
       self.write(escape_html(text))
-      self.write(escape_html(node.literal_text))
+      if use_literal {
+        self.write(escape_html(node.literal_text))
+      }
       let child_inline = inline ||
         node.text != "" ||
-        node.literal_text != "" ||
+        (node.literal_text != "" && use_literal) ||
         has_text(node.children)
-      match self.nodes(node.children, depth + 1, index, total, child_inline) {
+      match
+        self.nodes(
+          node.children,
+          depth + 1,
+          index,
+          total,
+          child_inline,
+          use_literal,
+        ) {
         Ok(_) => ()
         Err(e) => return Err(e)
       }
@@ -196,7 +213,7 @@ fn render_expansion(
     collect_stops,
     stops: [],
   }
-  match renderer.nodes(nodes, 0, 1, 1, false) {
+  match renderer.nodes(nodes, 0, 1, 1, false, true) {
     Err(e) => Err(e)
     Ok(_) =>
       if renderer.overflow {

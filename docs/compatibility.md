@@ -12,13 +12,14 @@
 | 输出 | 紧凑/格式化 HTML、XHTML 风格空元素、文本与属性值转义 |
 | 模板 | 常用内置元素模板；自定义单元素标签、属性、文本；后定义覆盖内置项，显式属性最后生效 |
 | 编辑器 | 空字符串属性值、空叶元素的光标位置，按最终 HTML 的 UTF-16 单元计数 |
+| 上下文与包裹 | 已有父标签的隐式元素推断；将转义后的已有文本放入最后生成节点 |
 | CSS 数值 | m/mt/mr/mb/ml、p/pt/pr/pb/pl、w/h/fz/lh/op/z |
 | CSS 单位 | px、em/e、rem/r、%/p、vh、vw；长度默认 px，零和 lh/op/z 默认无单位 |
 | CSS 多值 | margin/padding 一至四值，连字符或显式单位分隔，负号规则见 [CSS 文档](css.md) |
 | CSS 颜色 | c/bgc/bdc，1/2 位简写和 3/4/6/8 位十六进制 |
 | CSS 固定项 | d:f/n/b/g/i/ib、pos:a/r/s/f/st、m:a；用 `+` 组合声明 |
 
-暂不支持：Lorem、完整 snippet 表、CSS 模糊匹配、JSX、BEM、将现有文本包裹在缩写内、在分组后直接使用 `>`。编辑器示例提供将选中的缩写替换为展开文本，不是上游 Wrap with Abbreviation 操作。
+暂不支持：Lorem、完整 snippet 表、CSS 模糊匹配、JSX、BEM、在分组后直接使用 `>`。包裹仅支持一份已有文本放入最后生成节点；不支持裸 `*` 按行复制、`$#` 插值、trim 过滤器或自动标签配对。
 标签名和选择器名当前仅接受 ASCII 字母数字、连字符、冒号、下划线及编号符；输入不自动裁剪空白。
 显式 `*1` 也建立独立编号上下文；未显式重复的子节点继承最近的重复上下文。编号基数范围为 0–1000000。`parse` 保留紧凑树与 repeat_count，渲染阶段才展开。
 分组以空 tag 的容器表示；独立文本节点同时带 is_text=true。格式化模式不会向混合内容插入额外空白。属性按 HTML 名称忽略大小写去重，后来的值覆盖旧值；class 按输入顺序合并去重。
@@ -33,8 +34,8 @@ CSS 的 z-index 只接受无单位整数，opacity 只接受无单位数值或�
 
 ## 验证与对照
 
-`npm ci --ignore-scripts && npm run check` 运行 14 个关键回归测试（Wasm-GC 和 JS 各一次）、Node CLI 输出与退出码、ESM 配置、实际文档选区替换及 Unicode 光标检查。另通过 `npm run check:package` 从真实发布 ZIP 创建独立工作区，在两个后端以公开 API 消费本库并构建 ESM 桥接。
+`npm ci --ignore-scripts && npm run check` 运行 15 个关键回归测试（Wasm-GC 和 JS 各一次）、两种 CLI、公共 SDK 与 TypeScript 类型、stdin/JSONL、配置文件、选区替换及 Unicode 光标检查。另通过 `npm run check:package` 从真实 Mooncakes ZIP 创建双后端消费者，并从 npm tgz 直接运行 SDK、CLI 和独立类型消费者。
 
-`scripts/compare-upstream.mjs` 调用锁定的 npm 开发依赖 Emmet 2.4.11，实时比较 10 个 HTML 和 6 个 CSS 用例，覆盖层级、分组、编号、混合内容、显式默认属性、Unicode、多值和颜色。HTML 关闭格式化并将上游编辑器占位替换为默认文本；CSS 将上游浮点默认单位设为 px，与本库规则一致，仅忽略声明之间的换行。属性、结构、值、单位及顺序必须一致。
+`scripts/compare-upstream.mjs` 调用锁定的 npm 开发依赖 Emmet 2.4.11，实时比较 10 个 HTML、6 个 CSS、5 个上下文与包裹用例，覆盖层级、分组、编号、混合内容、显式默认属性、Unicode、多值、颜色及嵌套重复的最后节点填充。HTML 关闭格式化并将上游编辑器占位替换为默认文本；CSS 将上游浮点默认单位设为 px，与本库规则一致，仅忽略声明之间的换行。属性、结构、值、单位及顺序必须一致。
 
 明确保留的差异另作断言：本库转义文本、使用裸布尔属性，并拒绝未知 CSS；十六进制颜色除 1/2 位简写外保留输入长度，不自动压缩。未运行完整上游测试，不宣称全量兼容或完整的浏览器 CSS 校验。上游代码与数据不随运行时库导入，自定义模板不支持递归展开或原始 HTML。

@@ -3,6 +3,8 @@
 MoonBit 原生的 Emmet 风格 HTML/CSS 缩写引擎。当前为面向首次发布 `v0.1.0` 的 MVP 开发版本，尚未正式发布，核心只依赖 MoonBit 标准库。
 面向编辑器、在线 IDE、网页开发工具提供可复用库、CLI 和 ESM 导出。
 
+可用于编辑器插件中的缩写展开和文本包裹，也可用 stdin/JSONL 管道批量生成 HTML/CSS。JavaScript/TypeScript SDK 接受普通对象，返回文本与光标位置；本地打包后的 SDK 内置编译核心，使用者无需安装 MoonBit。
+
 ```powershell
 moon run cmd/emmet -- --pretty 'nav>ul>li.item$*3>a{链接$}'
 moon run cmd/emmet -- --css 'm10-20+p8+c#fff+d:f'
@@ -43,11 +45,13 @@ match @engine.expand("ul>li.item$*3") {
 - `expand_with_options(input, Options::new(pretty=true, xhtml=false))`：配置缩进和空元素输出。
 - `expand_for_editor(input)`：返回 HTML 和 UTF-16 光标位置。
 - `expand_css(input)`：返回 CSS 声明。
+- `wrap(input, text, options?)` / `wrap_for_editor`：包裹已有文本，保持 `$` 等字面内容。
 
 支持纯文本节点与混合内容，例如 `p>{点击 }+a[href=/docs]{文档}+{ 继续}`；
 常用 a/img/input/form 自动补默认属性，显式值可覆盖；class 自动合并去重。
 `li.item$$@-3*2` 生成 item04、item03，独立的 `*1` 也会重置内部编号。
 内置表单、样式表等常用元素模板，也支持通过 `Snippet::new` 和 `Options::new(snippets~)` 扩展或覆盖，见[元素模板](docs/snippets.md)。
+已有父元素上下文可通过 `Options::new(context="ul")` 传入，让 `.item` 在 ul 中生成 li。上下文与包裹语义见[编辑器工作流](docs/editor-workflows.md)。
 CSS 支持 margin/padding 一至四值、常用单位、负值和小数，以及 color/background-color/border-color 的十六进制颜色，见 [CSS 规则](docs/css.md)。
 
 CLI 支持 `--pretty`、`--xhtml`、`--css`、`--editor`、`--json` 和 `--help`。
@@ -64,8 +68,30 @@ npm run serve
 ```
 
 构建产物 `_build/js/release/build/bridge/bridge.js` 为 ESM，导出 `html`、`css`、`editor` 和可配置的 `expand(source, configJson)`。
-参数和返回值都是字符串，返回值是 JSON；`ok=false` 时读取 `error` 和 `offset`。
-调用示例见 `examples/editor.mjs`。`npm run serve` 启动本地示例，打开 `http://127.0.0.1:8000/examples/editor.html`，可输入缩写、查看结果、选区替换并跳转光标。完整配置、错误和位置约定见 [API 文档](docs/api.md)。
+底层桥接使用 JSON 字符串；一般集成可以直接使用带类型声明的公共 SDK，`npm run build` 后：
+
+```javascript
+import { expandForEditor, wrapText } from './index.mjs';
+
+const result = expandForEditor('.item$*2', { context: 'ul' });
+if (result.ok) console.log(result.html, result.tabstops);
+else console.error(result.error, result.offset);
+
+const paragraph = wrapText('p', '价格 $5 < 10');
+```
+
+`npm run serve` 启动本地示例，打开 `http://127.0.0.1:8000/examples/editor.html`。选中缩写按 Ctrl+Enter 展开，选中文本按 Alt+Enter 用上方缩写包裹；填写属性后可以用 Tab/Shift+Tab 继续导航占位。完整接入和本地 tgz 分发见 [JavaScript SDK](docs/javascript.md)，底层接口见 [API 文档](docs/api.md)。
+
+## 脚本批量使用
+
+```powershell
+npm run build
+node bin/moon-emmet.mjs --config examples/project-config.json 'card>h2{标题}'
+'m10-20+c#fff' | node bin/moon-emmet.mjs --css --stdin
+Get-Content requests.jsonl -Encoding UTF8 | node bin/moon-emmet.mjs --jsonl
+```
+
+JSONL 每行接受 `{id?,source,options?}`，返回带 id 的结果；一条记录错误不会阻止后续记录。配置文件可提供项目 snippets 和默认上下文。输入输出格式、UTF-8 管道与退出码说明见 [CLI 用法](docs/javascript.md#脚本和-jsonl-管道)。
 
 ## 开发检查
 
@@ -78,7 +104,7 @@ npm run check:package
 moon info
 ```
 
-14 个关键测试在 Wasm-GC/JS 后端验证结构、错误位置、属性文本、分组、预算、格式化、Unicode 光标、模板和 CSS；另有 CLI/ESM 集成验证及与 Emmet 2.4.11 的 16 个范围内对照。Emmet 仅为锁定的开发依赖，不参与运行时展开。CI 在 push/PR 时运行同一检查与独立消费者的发布包验证。
+15 个关键测试在 Wasm-GC/JS 后端验证核心行为；另有 CLI/SDK 集成、TypeScript 消费者及与 Emmet 2.4.11 的 21 个范围内对照。Emmet 与 TypeScript 仅为锁定的开发依赖，不参与运行时展开。CI 还从真实 Mooncakes ZIP 和 npm tgz 验证独立消费者，检查公共归档文件。整个流程只构建和预检，不执行正式发布。
 
 ## 兼容范围
 

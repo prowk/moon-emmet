@@ -222,10 +222,11 @@ test "编辑器父元素上下文与文字包裹" {
   )
   assert_eq(
     wrap("ul>li*2", "项目$"),
-    Ok("<ul><li>项目$</li><li>项目$</li></ul>"),
+    Ok("<ul><li></li><li>项目$</li></ul>"),
   )
   assert_true(wrap("div>img", "不能放进空元素") is Err(_))
-  assert_true(wrap("p*1000", "&".repeat(1000)) is Err(_))
+  assert_true(wrap("div*1000>span*1000", "text") is Err(_))
+  assert_true(wrap("p", "x".repeat(8193)) is Err(_))
   let result = wrap_for_editor("a", "中😀")
   guard result is Ok(value) else { fail("应当成功") }
   assert_eq(value.html, "<a href=\"\">中😀</a>")
