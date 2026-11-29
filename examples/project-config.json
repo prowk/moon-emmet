@@ -1,0 +1,15 @@
+{
+  "pretty": true,
+  "snippets": [
+    {
+      "name": "card",
+      "tag": "article",
+      "attributes": { "class": "card", "data-component": "card" }
+    },
+    {
+      "name": "action",
+      "tag": "button",
+      "attributes": { "type": "button", "class": "action" }
+    }
+  ]
+}

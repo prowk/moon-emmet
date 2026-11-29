@@ -14,7 +14,7 @@ for (const args of [
   if (result.error) throw result.error;
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
-for (const script of ['examples/editor.mjs', 'scripts/check-cli.mjs', 'scripts/compare-upstream.mjs']) {
+for (const script of ['scripts/build-sdk.mjs', 'examples/editor.mjs', 'scripts/check-cli.mjs', 'scripts/check-sdk.mjs', 'scripts/compare-upstream.mjs']) {
   const result = spawnSync(process.execPath, [script], { stdio: 'inherit' });
   if (result.error) throw result.error;
   if (result.status !== 0) process.exit(result.status ?? 1);

@@ -1,16 +1,54 @@
 {
-  "name": "moon-emmet-dev",
+  "name": "@prowk/moon-emmet",
+  "version": "0.1.0",
   "private": true,
+  "description": "MoonBit HTML/CSS abbreviation engine and editor SDK",
   "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/prowk/moon-emmet.git"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs"
+    }
+  },
+  "types": "./index.d.ts",
+  "bin": {
+    "moon-emmet": "./bin/moon-emmet.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "index.mjs",
+    "index.d.ts",
+    "dist/engine.js",
+    "bin/moon-emmet.mjs",
+    "README.md",
+    "LICENSE",
+    "docs/api.md",
+    "docs/compatibility.md",
+    "docs/css.md",
+    "docs/snippets.md",
+    "docs/editor-workflows.md",
+    "docs/releasing.md",
+    "docs/javascript.md"
+  ],
   "scripts": {
     "check": "node scripts/check.mjs",
-    "build": "moon build bridge --target js --release",
+    "build": "node scripts/build-sdk.mjs",
+    "prepack": "npm run build",
+    "cli": "node bin/moon-emmet.mjs",
     "demo": "npm run build && node examples/editor.mjs",
     "serve": "npm run build && node scripts/serve.mjs",
     "check:upstream": "npm run build && node scripts/compare-upstream.mjs",
     "check:package": "python scripts/check-package.py"
   },
   "devDependencies": {
-    "emmet": "2.4.11"
+    "emmet": "2.4.11",
+    "typescript": "5.9.3"
   }
 }

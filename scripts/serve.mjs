@@ -8,6 +8,8 @@ const files = new Map([
   ['/examples/editor.html', 'text/html; charset=utf-8'],
   ['/examples/editor-ui.mjs', 'text/javascript; charset=utf-8'],
   ['/examples/editor-adapter.mjs', 'text/javascript; charset=utf-8'],
+  ['/index.mjs', 'text/javascript; charset=utf-8'],
+  ['/dist/engine.js', 'text/javascript; charset=utf-8'],
   ['/_build/js/release/build/bridge/bridge.js', 'text/javascript; charset=utf-8'],
 ]);
 const port = Number(process.argv[2] ?? 8000);
