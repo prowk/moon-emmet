@@ -62,7 +62,7 @@ fn Renderer::nodes(
         (index, total)
       }
       if node.is_text {
-        if self.collect_stops && node.text == "" {
+        if self.collect_stops && node.text == "" && node.literal_text == "" {
           self.stops.push(self.length)
         }
         let text = match numbered(node.text, index, total) {
@@ -70,6 +70,7 @@ fn Renderer::nodes(
           Err(e) => return Err(e)
         }
         self.write(escape_html(text))
+        self.write(escape_html(node.literal_text))
         continue
       }
       if node.tag == "" {
@@ -116,7 +117,10 @@ fn Renderer::nodes(
         continue
       }
       self.write(">")
-      if self.collect_stops && node.text == "" && node.children.length() == 0 {
+      if self.collect_stops &&
+        node.text == "" &&
+        node.literal_text == "" &&
+        node.children.length() == 0 {
         self.stops.push(self.length)
       }
       let text = match numbered(node.text, index, total) {
@@ -124,7 +128,11 @@ fn Renderer::nodes(
         Err(e) => return Err(e)
       }
       self.write(escape_html(text))
-      let child_inline = inline || node.text != "" || has_text(node.children)
+      self.write(escape_html(node.literal_text))
+      let child_inline = inline ||
+        node.text != "" ||
+        node.literal_text != "" ||
+        has_text(node.children)
       match self.nodes(node.children, depth + 1, index, total, child_inline) {
         Ok(_) => ()
         Err(e) => return Err(e)
@@ -149,6 +157,7 @@ fn render_expansion(
   input : String,
   options : Options,
   collect_stops : Bool,
+  wrap_text? : String,
 ) -> Result[Expansion, ExpansionError] {
   if options.indent.length() > 8 ||
     options.indent.to_array().any(c => c != ' ' && c != '\t') {
@@ -157,12 +166,27 @@ fn render_expansion(
       message: "缩进只能是最多 8 个空格或制表符",
     })
   }
-  let nodes = match parse(input, snippets=options.snippets) {
+  let nodes = match
+    parse(input, snippets=options.snippets, context=options.context) {
     Ok(v) => v
     Err(e) => return Err(e)
   }
   if expanded_size(nodes, 4096) > 4096 {
     return Err({ offset: 0, message: "展开超过 4096 个节点", })
+  }
+  if wrap_text is Some(text) {
+    if text.to_array().length() > 8192 {
+      return Err({
+        offset: 0,
+        message: "待包裹文本不能超过 8192 个字符",
+      })
+    }
+    if !attach_text(nodes, text) {
+      return Err({
+        offset: 0,
+        message: "包裹目标必须以可容纳文本的元素或文本节点结束",
+      })
+    }
   }
   let renderer = Renderer::{
     out: StringBuilder(),

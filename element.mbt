@@ -33,6 +33,7 @@ fn Parser::element(
       explicit_repeat: false,
       attributes: [],
       text,
+      literal_text: "",
       children: [],
     })
   }
@@ -51,11 +52,13 @@ fn Parser::element(
   let tag = if name != "" {
     name
   } else {
-    match parent {
+    match parent.to_lower() {
       "ul" | "ol" => "li"
       "tr" => "td"
       "table" | "tbody" | "thead" | "tfoot" => "tr"
       "select" | "optgroup" => "option"
+      "a" | "span" | "em" | "strong" | "b" | "i" | "small" | "label" | "code" =>
+        "span"
       _ => "div"
     }
   }
@@ -111,6 +114,7 @@ fn Parser::element(
     explicit_repeat: false,
     attributes: attrs,
     text,
+    literal_text: "",
     children: [],
   })
 }

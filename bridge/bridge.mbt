@@ -50,6 +50,8 @@ priv struct BridgeConfig {
   xhtml : Bool?
   indent : String?
   snippets : Array[BridgeSnippet]?
+  context : String?
+  text : String?
 }
 
 ///|
@@ -79,13 +81,21 @@ pub fn expand(source : String, config : String) -> String {
     if config.pretty != None ||
       config.xhtml != None ||
       config.indent != None ||
-      config.snippets is Some(_) {
+      config.snippets is Some(_) ||
+      config.context is Some(_) ||
+      config.text is Some(_) {
       return invalid_config("CSS 模式不接受 HTML 输出配置")
     }
     return css(source)
   }
-  if mode != "html" && mode != "editor" {
-    return invalid_config("mode 应为 html、css 或 editor")
+  if mode != "html" && mode != "editor" && mode != "wrap" {
+    return invalid_config("mode 应为 html、css、editor 或 wrap")
+  }
+  if mode != "wrap" && config.text is Some(_) {
+    return invalid_config("仅 wrap 模式接受待包裹文本")
+  }
+  if mode == "wrap" && config.text is None {
+    return invalid_config("wrap 模式需要 text 字段")
   }
   let snippets = config.snippets
     .unwrap_or([])
@@ -102,9 +112,15 @@ pub fn expand(source : String, config : String) -> String {
     xhtml=config.xhtml.unwrap_or(false),
     indent=config.indent.unwrap_or("  "),
     snippets~,
+    context=config.context.unwrap_or(""),
   )
-  let value : Json = if mode == "editor" {
-    match @engine.expand_for_editor(source, options~) {
+  let value : Json = if mode == "editor" || mode == "wrap" {
+    let result = if mode == "wrap" {
+      @engine.wrap_for_editor(source, config.text.unwrap_or(""), options~)
+    } else {
+      @engine.expand_for_editor(source, options~)
+    }
+    match result {
       Ok(v) => { "ok": true, "html": v.html, "tabstops": v.tabstops }
       Err(e) => { "ok": false, "error": e.message, "offset": e.offset }
     }

@@ -33,6 +33,7 @@ fn Parser::sequence(
         explicit_repeat: false,
         attributes: [],
         text: "",
+        literal_text: "",
         children,
       }
     } else {
@@ -99,7 +100,22 @@ fn Parser::sequence(
 pub fn parse(
   input : String,
   snippets~ : Array[Snippet] = [],
+  context~ : String = "",
 ) -> Result[Array[Element], ExpansionError] {
+  if context.length() > 128 ||
+    !context.to_array().all(is_name) ||
+    (context != "" && context[0] >= '0' && context[0] <= '9') {
+    return Err({
+      offset: 0,
+      message: "父元素上下文应为不超过 128 个字符的标签名",
+    })
+  }
+  if is_void(context) {
+    return Err({
+      offset: 0,
+      message: "父元素上下文不能是 HTML 空元素",
+    })
+  }
   match validate_snippets(snippets) {
     Err(e) => return Err(e)
     Ok(_) => ()
@@ -112,7 +128,7 @@ pub fn parse(
     })
   }
   let p = Parser::{ chars, snippets, pos: 0, count: 0, }
-  let result = match p.sequence("", 0) {
+  let result = match p.sequence(context, 0) {
     Ok(v) => v
     Err(e) => return Err(e)
   }

@@ -201,3 +201,33 @@ test "资源边界与配置不会返回截断的成功结果" {
   assert_eq(nodes[0].children.length(), 1)
   assert_eq(nodes[0].repeat_count, 1000)
 }
+
+///|
+test "编辑器父元素上下文与文字包裹" {
+  assert_eq(
+    expand_with_options(".item$*2", Options::new(context="UL")),
+    Ok("<li class=\"item1\"></li><li class=\"item2\"></li>"),
+  )
+  assert_eq(expand("em>.name"), Ok("<em><span class=\"name\"></span></em>"))
+  assert_true(parse(".item", context="bad<tag") is Err(_))
+  assert_eq(
+    wrap(
+      "section>h2{标题}+p",
+      "价格 $5 < 10 & 😀",
+      options=Options::new(pretty=true),
+    ),
+    Ok(
+      "<section>\n  <h2>标题</h2>\n  <p>价格 $5 &lt; 10 &amp; 😀</p>\n</section>",
+    ),
+  )
+  assert_eq(
+    wrap("ul>li*2", "项目$"),
+    Ok("<ul><li>项目$</li><li>项目$</li></ul>"),
+  )
+  assert_true(wrap("div>img", "不能放进空元素") is Err(_))
+  assert_true(wrap("p*1000", "&".repeat(1000)) is Err(_))
+  let result = wrap_for_editor("a", "中😀")
+  guard result is Ok(value) else { fail("应当成功") }
+  assert_eq(value.html, "<a href=\"\">中😀</a>")
+  assert_eq(value.tabstops, [9])
+}

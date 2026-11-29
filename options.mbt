@@ -4,6 +4,7 @@ pub struct Options {
   indent : String
   xhtml : Bool
   snippets : Array[Snippet]
+  context : String
 }
 
 ///|
@@ -12,8 +13,9 @@ pub fn Options::new(
   indent~ : String = "  ",
   xhtml~ : Bool = false,
   snippets~ : Array[Snippet] = [],
+  context~ : String = "",
 ) -> Options {
-  { pretty, indent, xhtml, snippets: snippets.copy(), }
+  { pretty, indent, xhtml, snippets: snippets.copy(), context, }
 }
 
 ///|

@@ -16,6 +16,7 @@ pub(all) struct Element {
   mut repeat_count : Int32
   attributes : Array[(String, String?)]
   text : String
+  mut literal_text : String
   children : Array[Element]
 }
 
