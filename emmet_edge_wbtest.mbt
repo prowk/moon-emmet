@@ -197,3 +197,38 @@ test "CSS 颜色完整长度和非法数值" {
     assert_true(expand_css(input) is Err(_), msg=input)
   }
 }
+
+///|
+test "编号后的属性名忽略大小写合并且后值覆盖" {
+  assert_eq(
+    expand("div[data-$=x data-1=y]*2"),
+    Ok("<div data-1=\"y\"></div><div data-2=\"x\" data-1=\"y\"></div>"),
+  )
+  assert_eq(
+    expand("div[data-$=old DATA-1=new]*2"),
+    Ok("<div data-1=\"new\"></div><div data-2=\"old\" DATA-1=\"new\"></div>"),
+  )
+  assert_eq(expand("div[data-$=old data-1]"), Ok("<div data-1></div>"))
+  assert_eq(
+    expand("div[data-1=old data-$=new]"),
+    Ok("<div data-1=\"new\"></div>"),
+  )
+  assert_eq(expand("p[data-$=x$ data-1=y$]"), Ok("<p data-1=\"y1\"></p>"))
+}
+
+///|
+test "编号属性合并后光标只指向最终输出并保留转义" {
+  let result = expand_for_editor("p{中😀}+div[data-$=old data-1='']")
+  guard result is Ok(value) else { fail("属性合并应成功") }
+  let prefix = "<p>中😀</p><div data-1=\""
+  assert_eq(value.html, prefix + "\"></div>")
+  assert_eq(value.tabstops, [prefix.length(), prefix.length() + 2])
+  let overwritten = expand_for_editor("div[data-$='' data-1=new]")
+  guard overwritten is Ok(value) else { fail("覆盖空属性应成功") }
+  assert_eq(value.html, "<div data-1=\"new\"></div>")
+  assert_eq(value.tabstops, [value.html.length() - 6])
+  assert_eq(
+    expand("p[data-$=old data-1='新<&']"),
+    Ok("<p data-1=\"新&lt;&amp;\"></p>"),
+  )
+}

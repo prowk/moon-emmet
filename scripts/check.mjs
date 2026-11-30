@@ -10,6 +10,7 @@ for (const args of [
   ['test', '--target', 'js', '--deny-warn'],
   ['build', 'bridge', '--target', 'js', '--release'],
   ['build', 'cmd/emmet', '--target', 'js', '--release'],
+  ['build', 'cmd/emmet', '--target', 'wasm-gc', '--release'],
 ]) {
   const result = spawnSync(moon, args, { stdio: 'inherit' });
   if (result.error) throw result.error;

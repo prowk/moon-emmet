@@ -5,7 +5,21 @@ MoonBit 原生的 Emmet 风格 HTML/CSS 缩写引擎，首个发行版本为 `v0
 
 可用于编辑器插件中的缩写展开和文本包裹，也可用 stdin/JSONL 管道批量生成 HTML/CSS。JavaScript/TypeScript SDK 接受普通对象，返回文本与光标位置；本地打包后的 SDK 内置编译核心，使用者无需安装 MoonBit。
 
+## 环境准备
+
+源码运行需要 Git 和 MoonBit（`moonc >= 1.0.0-rc1`）；JS 示例、SDK 和 CLI 需要 Node.js 22+；完整开发检查另外需要 Python 3.12+。从 [MoonBit 官方下载页](https://www.moonbitlang.com/download)安装或升级工具链，重新打开终端后先检查：
+
+```powershell
+moonc -v
+moon version --all
+node --version
+```
+
+编译器与标准库应使用同一版本，固定验证版本见 [toolchain.json](toolchain.json)。若仍显示 `0.10.x`，请检查 PATH 中的旧安装；`moon add` 安装的是库，不会升级编译器。下文命令使用 PowerShell 语法，推荐 PowerShell 7；缩写使用单引号，以保留 `$` 等字符。
+
 ## 安装
+
+下面安装的是已发布的 `0.1.0`；`main` 分支包含尚未发布的属性编号覆盖修复和更完整的 CLI 测试。需要本次修复时，请按“运行源码示例”克隆 `main`。
 
 MoonBit 工程中安装库：
 
@@ -13,25 +27,85 @@ MoonBit 工程中安装库：
 moon add prowk/moon-emmet@0.1.0
 ```
 
-在需要调用的包的 `moon.pkg` 中加入 `import { "prowk/moon-emmet" @engine }`，按下方库接口使用。工具链安装见 [MoonBit 官方下载页](https://www.moonbitlang.com/download)，本项目固定验证版本见 [toolchain.json](toolchain.json)。
+首次使用可以从空目录创建一个完整消费者：
+
+```powershell
+moon new emmet-demo --user local
+cd emmet-demo
+moon add prowk/moon-emmet@0.1.0
+```
+
+将 `cmd/main/moon.pkg` 改为：
+
+```moonbit
+import {
+  "prowk/moon-emmet" @engine,
+}
+
+pkgtype(kind: "executable")
+```
+
+将 `cmd/main/main.mbt` 改为：
+
+```moonbit
+///|
+fn main {
+  match @engine.expand("ul>li.item$*3") {
+    Ok(html) => println(html)
+    Err(error) => println(error.message)
+  }
+}
+```
+
+然后运行：
+
+```powershell
+moon run cmd/main --target wasm-gc
+moon run cmd/main --target js
+```
+
+两次都应输出 `<ul><li class="item1"></li><li class="item2"></li><li class="item3"></li></ul>`。本库仅支持 Wasm-GC/JS；新工程默认可能使用 Wasm，请显式选择上述目标。Windows 下 `moon new` 若提示无法创建 README 符号链接，不影响这个示例运行。
 
 仅使用 Node.js 22+ 的开发者，可安装 GitHub Release 提供的预编译 SDK 与 CLI：
 
 ```powershell
+mkdir moon-emmet-node-demo
+cd moon-emmet-node-demo
+npm init -y
 npm install https://github.com/prowk/moon-emmet/releases/download/v0.1.0/prowk-moon-emmet-0.1.0.tgz
 npx moon-emmet --css 'm10-20+c#fff'
 ```
+
+上面的 CLI 应输出：
+
+```css
+margin: 10px 20px;
+color: #fff;
+```
+
+在同一目录新建 `demo.mjs`：
+
+```javascript
+import { expandForEditor, wrapText } from '@prowk/moon-emmet';
+
+console.log(expandForEditor('.item$*2', { context: 'ul' }));
+console.log(wrapText('p', '价格 $5 < 10'));
+```
+
+运行 `node demo.mjs`，第一项结果应包含两个 li 元素，第二项应包含 `<p>价格 $5 &lt; 10</p>`，两者均为 `ok: true`。
 
 SDK 包通过 GitHub Release 分发，没有发布到 npm 注册表；它不依赖消费者本机的 MoonBit 工具链。发行文件及校验值见 [v0.1.0 Release](https://github.com/prowk/moon-emmet/releases/tag/v0.1.0)。
 
 ## 运行源码示例
 
-克隆仓库后在根目录运行：
+从另一个空目录获取最新源码，在仓库根目录运行：
 
 ```powershell
-git clone --branch v0.1.0 --depth 1 https://github.com/prowk/moon-emmet.git
+git clone --branch main --depth 1 https://github.com/prowk/moon-emmet.git
 cd moon-emmet
 ```
+
+若要复现首个发行版本，将克隆命令的 `main` 改成 `v0.1.0`；该标签不包含尚未发布的修复。
 
 ```powershell
 moon run cmd/emmet -- --pretty 'nav>ul>li.item$*3>a{链接$}'
@@ -88,7 +162,7 @@ CLI 支持 `--pretty`、`--xhtml`、`--css`、`--editor`、`--json` 和 `--help`
 
 ## JavaScript 编辑器接入
 
-需要 MoonBit 工具链和 Node.js 22+，没有 npm 运行时依赖：
+在克隆的仓库根目录运行，需要 MoonBit 工具链和 Node.js 22+，没有 npm 运行时依赖：
 
 ```powershell
 npm run demo
@@ -112,7 +186,15 @@ const paragraph = wrapText('p', '价格 $5 < 10');
 
 ## 脚本批量使用
 
+在仓库根目录新建 UTF-8 文件 `requests.jsonl`，例如：
+
+```jsonl
+{"id":1,"source":"ul>li.item$*2"}
+{"id":2,"source":"m10-20+c#fff","options":{"mode":"css"}}
+```
+
 ```powershell
+$OutputEncoding = [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new()
 npm run build
 node bin/moon-emmet.mjs --config examples/project-config.json 'card>h2{标题}'
 'm10-20+c#fff' | node bin/moon-emmet.mjs --css --stdin
@@ -132,7 +214,7 @@ npm run check:package
 moon info
 ```
 
-22 个核心测试在 Wasm-GC/JS 后端验证主要功能及失败路径；另有 CLI/SDK 集成、TypeScript 消费者及与 Emmet 2.4.11 的 21 个范围内对照。核心插桩覆盖报告可用 `moon coverage analyze -p prowk/moon-emmet -- -f summary` 复现。Emmet 与 TypeScript 仅为锁定的开发依赖，不参与运行时展开。CI 从真实 Mooncakes ZIP 和 npm tgz 验证独立消费者并核对归档文件；普通 CI 不执行发布。
+当前源码的 24 个核心测试在 Wasm-GC/JS 后端验证主要功能及失败路径；同一套 CLI 协议断言分别直接运行 JS 和 Wasm-GC 产物，核对参数、JSON、Unicode、错误位置和退出码；另有 Node CLI/SDK 集成、TypeScript 消费者及与 Emmet 2.4.11 的 21 个范围内对照。核心插桩覆盖报告可用 `moon coverage analyze -p prowk/moon-emmet -- -f summary` 复现。Emmet 与 TypeScript 仅为锁定的开发依赖，不参与运行时展开。CI 从真实 Mooncakes ZIP 和 npm tgz 验证独立消费者并核对归档文件；普通 CI 不执行发布。
 
 源码按职责分为 parser/element（紧凑语法树）、numbering/render（编号与输出）、attributes/snippets/options（元素规则）、css（样式缩写）、editor/wrap（编辑器操作），bridge 与 cmd 为宿主边界。`index.mjs`、`bin/` 和 `examples/` 分别提供 JS 接口、Node I/O 和可运行示例。
 

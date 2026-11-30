@@ -1,6 +1,6 @@
-# v0.1.0 兼容范围
+# 兼容范围
 
-本文描述 v0.1.0 首次发行的支持范围。本库是独立编写的 Emmet 风格子集，不是完整 Emmet 的逐行移植或兼容认证；源码构建使用 MoonBit 1.0 RC1 或更高版本。
+本文描述当前源码的支持范围；以 v0.1.0 首次发行的功能为基础，包含尚未发布的编号属性合并修复。本库是独立编写的 Emmet 风格子集，不是完整 Emmet 的逐行移植或兼容认证；源码构建使用 MoonBit 1.0 RC1 或更高版本。
 参考 https://github.com/emmetio/emmet 和 https://docs.emmet.io/abbreviations/syntax/ 。
 
 | 能力 | 当前范围 |
@@ -22,7 +22,7 @@
 暂不支持：Lorem、完整 snippet 表、CSS 模糊匹配、JSX、BEM、在分组后直接使用 `>`。包裹仅支持一份已有文本放入最后生成节点；不支持裸 `*` 按行复制、`$#` 插值、trim 过滤器或自动标签配对。
 标签名和选择器名当前仅接受 ASCII 字母数字、连字符、冒号、下划线及编号符；输入不自动裁剪空白。
 显式 `*1` 也建立独立编号上下文；未显式重复的子节点继承最近的重复上下文。编号基数范围为 0–1000000。`parse` 保留紧凑树与 repeat_count，渲染阶段才展开。
-分组以空 tag 的容器表示；独立文本节点同时带 is_text=true。格式化模式不会向混合内容插入额外空白。属性按 HTML 名称忽略大小写去重，后来的值覆盖旧值；class 按输入顺序合并去重。
+分组以空 tag 的容器表示；独立文本节点同时带 is_text=true。格式化模式不会向混合内容插入额外空白。属性按 HTML 名称忽略大小写去重，后来的值覆盖旧值；编号展开后再次合并同名属性，再计算编辑器光标，避免重复属性和过期光标。class 按输入顺序合并去重。
 
 与上游的刻意边界：文本与属性值转义后输出，不提供原始 HTML 插值。a/img/input/form 带常用默认属性，显式值优先；本库仅补少量默认属性，例如 input 不自动添加 name/id。布尔属性输出为裸属性，XHTML 选项仅改变空元素闭合风格。内置和自定义模板见 [snippets](snippets.md)。
 CSS 的 z-index 只接受无单位整数，opacity 只接受无单位数值或百分比；padding/width/height/font-size/line-height 拒绝负值。
@@ -34,7 +34,7 @@ CSS 的 z-index 只接受无单位整数，opacity 只接受无单位数值或�
 
 ## 验证与对照
 
-`npm ci --ignore-scripts && npm run check` 运行 22 个核心回归测试（Wasm-GC 和 JS 各一次）、两种 CLI、公共 SDK 与 TypeScript 类型、stdin/JSONL、配置文件、选区替换及 Unicode 光标检查。另通过 `npm run check:package` 从真实 Mooncakes ZIP 创建双后端消费者，并从 npm tgz 直接运行 SDK、CLI 和独立类型消费者。CI 在 Windows/Linux 上执行这些流程。
+`npm ci --ignore-scripts && npm run check` 运行 24 个核心回归测试（Wasm-GC 和 JS 各一次）、JS/Wasm-GC CLI 的同一套协议断言、Node CLI、公共 SDK 与 TypeScript 类型、stdin/JSONL、配置文件、选区替换及 Unicode 光标检查。另通过 `npm run check:package` 从真实 Mooncakes ZIP 创建双后端消费者，并从 npm tgz 直接运行 SDK、CLI 和独立类型消费者。CI 在 Windows/Linux 上执行这些流程。
 
 `scripts/compare-upstream.mjs` 调用锁定的 npm 开发依赖 Emmet 2.4.11，实时比较 10 个 HTML、6 个 CSS、5 个上下文与包裹用例，覆盖层级、分组、编号、混合内容、显式默认属性、Unicode、多值、颜色及嵌套重复的最后节点填充。HTML 关闭格式化并将上游编辑器占位替换为默认文本；CSS 将上游浮点默认单位设为 px，与本库规则一致，仅忽略声明之间的换行。属性、结构、值、单位及顺序必须一致。
 
