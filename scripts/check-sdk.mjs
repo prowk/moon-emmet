@@ -44,6 +44,22 @@ assert.equal(records[2].html, '<li class="item"></li>');
 const configDir = mkdtempSync('_build/sdk-config-');
 writeFileSync(`${configDir}/options.json`, JSON.stringify({ snippets: [{ name: 'box', tag: 'article' }] }), 'utf8');
 assert.equal(cli(['--config', `${configDir}/options.json`, 'box'], undefined, 0), '<article></article>');
+for (const args of [[], ['--config'], ['--unknown'], ['--css', '--editor', 'p'],
+  ['--stdin', 'p'], ['--jsonl', 'p'], ['--wrap', 'p', '--css', 'text']]) {
+  assert.equal(JSON.parse(cli(args, '', 2)).ok, false);
+}
+assert.equal(JSON.parse(cli(['--stdin'], Buffer.from([255]), 2)).ok, false);
+assert.equal(JSON.parse(cli(['--jsonl'], 'x'.repeat(262145), 2)).ok, false);
+writeFileSync(`${configDir}/bad.json`, '[]', 'utf8');
+assert.equal(JSON.parse(cli(['--config', `${configDir}/bad.json`, 'p'], undefined, 2)).ok, false);
+const invalidRecords = cli(['--jsonl'], '{"id":0,"source":1}\n{"source":"p","options":[]}', 1).split('\n').map(JSON.parse);
+assert.equal(invalidRecords.length, 2);
+assert.equal(invalidRecords[0].id, 0);
+assert.equal(invalidRecords[1].ok, false);
+let nested = {};
+for (let i = 0; i < 129; i++) nested = { nested };
+assert.equal(expandHtml('p', nested).ok, false);
+assert.equal(expandHtml('p', { snippets: [{ name: 'x', tag: 'p', text: '"' + '{'.repeat(1000) }] }).ok, true);
 
 // 用真正的外部 TypeScript 消费者验证公开类型和错误分支收窄。
 const types = spawnSync(process.execPath, ['node_modules/typescript/bin/tsc', '--noEmit', '--strict',

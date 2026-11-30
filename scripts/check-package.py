@@ -18,6 +18,7 @@ def run(*args, cwd=ROOT):
 
 
 def main():
+    subprocess.run([shutil.which("node"), "scripts/check-toolchain.mjs"], cwd=ROOT, check=True)
     # 从真正的归档创建隔离工作区，消费者只能使用公开接口。
     manifest = (ROOT / "moon.mod").read_text(encoding="utf-8")
     version = re.search(r'version\s*=\s*"([^"]+)"', manifest).group(1)
@@ -33,7 +34,7 @@ def main():
             assert not path.is_absolute() and ".." not in path.parts, name
             assert not any(part in {"research", "node_modules", "_build"} for part in path.parts), name
             assert not any(ord(char) > 127 for char in name), name
-        for required in ["moon.mod", "moon.pkg", "LICENSE", "README.md", "snippets.mbt", "docs/api.md"]:
+        for required in ["moon.mod", "moon.pkg", "LICENSE", "THIRD_PARTY_NOTICES.md", "licenses/moonbit-core-LICENSE.txt", "licenses/moonbit-core-NOTICE.txt", "README.md", "snippets.mbt", "docs/api.md"]:
             assert required in names, required
         package.extractall(library)
     consumer.mkdir()
@@ -74,6 +75,9 @@ test "从发布包使用公开接口" {
             assert member.isfile() and member.name in allowed, member.name
         assert "package/dist/engine.js" in npm_names
         assert "package/index.d.ts" in npm_names
+        assert "package/THIRD_PARTY_NOTICES.md" in npm_names
+        assert "package/licenses/moonbit-core-LICENSE.txt" in npm_names
+        assert "package/licenses/moonbit-core-NOTICE.txt" in npm_names
         sdk.extractall(sdk_dir, filter="data")
     package_root = sdk_dir / "package"
     assert not (package_root / "node_modules").exists()

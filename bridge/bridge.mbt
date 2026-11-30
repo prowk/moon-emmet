@@ -1,5 +1,6 @@
 ///|
 /// 以 JSON 字符串跨越 JS 边界，不向宿主泄漏 MoonBit 内部枚举表示。
+#export_name("html")
 pub fn html(source : String) -> String {
   let value : Json = match @engine.expand(source) {
     Ok(html) => { "ok": true, "html": html }
@@ -9,6 +10,7 @@ pub fn html(source : String) -> String {
 }
 
 ///|
+#export_name("css")
 pub fn css(source : String) -> String {
   let value : Json = match @engine.expand_css(source) {
     Ok(css) => { "ok": true, "css": css }
@@ -18,6 +20,7 @@ pub fn css(source : String) -> String {
 }
 
 ///|
+#export_name("editor")
 pub fn editor(source : String) -> String {
   let value : Json = match @engine.expand_for_editor(source) {
     Ok(v) => { "ok": true, "html": v.html, "tabstops": v.tabstops }
@@ -61,16 +64,45 @@ fn invalid_config(message : String) -> String {
 }
 
 ///|
+/// 独立限制配置嵌套，不依赖标准库已弃用的解析深度参数；引号内括号不计数。
+fn config_depth_valid(config : String) -> Bool {
+  let mut depth = 0
+  let mut quoted = false
+  let mut escaped = false
+  for c in config {
+    if quoted {
+      if escaped {
+        escaped = false
+      } else if c == '\\' {
+        escaped = true
+      } else if c == '"' {
+        quoted = false
+      }
+    } else if c == '"' {
+      quoted = true
+    } else if c == '{' || c == '[' {
+      depth += 1
+      if depth > 16 {
+        return false
+      }
+    } else if c == '}' || c == ']' {
+      depth -= 1
+    }
+  }
+  true
+}
+
+///|
 /// 可配置宿主入口，配置与结果均使用 JSON，保留三个简单入口的兼容性。
+#export_name("expand")
 pub fn expand(source : String, config : String) -> String {
   if config.length() > 65536 {
     return invalid_config("配置超过 65536 个 UTF-16 单元")
   }
-  let json = @json.parse(
-    config[:],
-    max_nesting_depth=16,
-    reject_duplicate_keys=true,
-  ) catch {
+  if !config_depth_valid(config) {
+    return invalid_config("配置 JSON 嵌套不能超过 16 层")
+  }
+  let json = @json.parse(config[:], reject_duplicate_keys=true) catch {
     _ => return invalid_config("配置不是有效 JSON 对象")
   }
   let config : BridgeConfig = @json.from_json(json) catch {

@@ -10,13 +10,15 @@ fn set_attribute(
     if old_key.to_lower() == key.to_lower() {
       if key.to_lower() == "class" {
         let classes : Array[String] = []
-        for
-          part in (old_value.unwrap_or("") + " " + value.unwrap_or("")).split(
-            " ",
-          ) {
-          let part = part.to_owned()
-          if part != "" && !classes.contains(part) {
-            classes.push(part)
+        let mut part = ""
+        for c in old_value.unwrap_or("") + " " + value.unwrap_or("") + " " {
+          if c == ' ' || c == '\t' || c == '\n' || c == '\r' || c.to_int() == 12 {
+            if part != "" && !classes.contains(part) {
+              classes.push(part)
+            }
+            part = ""
+          } else {
+            part += c.to_string()
           }
         }
         attrs[i] = (old_key, Some(classes.join(" ")))
@@ -31,7 +33,7 @@ fn set_attribute(
 
 ///|
 fn default_attributes(tag : String) -> Array[(String, String?)] {
-  match tag {
+  match tag.to_lower() {
     "a" => [("href", Some(""))]
     "img" => [("src", Some("")), ("alt", Some(""))]
     "input" => [("type", Some("text"))]

@@ -35,7 +35,12 @@
     "docs/snippets.md",
     "docs/editor-workflows.md",
     "docs/releasing.md",
-    "docs/javascript.md"
+    "docs/javascript.md",
+    "THIRD_PARTY_NOTICES.md",
+    "licenses/moonbit-core-LICENSE.txt",
+    "licenses/moonbit-core-NOTICE.txt",
+    "CHANGELOG.md",
+    "toolchain.json"
   ],
   "scripts": {
     "check": "node scripts/check.mjs",
@@ -45,7 +50,8 @@
     "demo": "npm run build && node examples/editor.mjs",
     "serve": "npm run build && node scripts/serve.mjs",
     "check:upstream": "npm run build && node scripts/compare-upstream.mjs",
-    "check:package": "python scripts/check-package.py"
+    "check:package": "python scripts/check-package.py",
+    "release:prepare": "node scripts/prepare-release.mjs"
   },
   "devDependencies": {
     "emmet": "2.4.11",

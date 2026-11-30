@@ -7,7 +7,7 @@ const LIMIT = 262144;
 const fail = error => ({ ok: false, error, offset: 0 });
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const decode = bytes => new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-const help = `Moon Emmet v0.1.0 MVP（未发布）
+const help = `Moon Emmet v0.1.0
 用法: moon-emmet [选项] '缩写'
   --css | --editor       CSS 或 HTML 与光标模式
   --pretty --xhtml       HTML 输出格式

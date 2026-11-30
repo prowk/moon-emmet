@@ -1,6 +1,6 @@
-# v0.1.0 MVP 兼容范围
+# v0.1.0 兼容范围
 
-本文描述计划首次发布的 v0.1.0 MVP 范围，当前仍为未正式发布的开发源码。本库是独立编写的 Emmet 风格子集，不是完整 Emmet 的逐行移植或兼容认证。
+本文描述 v0.1.0 首次发行的支持范围。本库是独立编写的 Emmet 风格子集，不是完整 Emmet 的逐行移植或兼容认证；源码构建使用 MoonBit 1.0 RC1 或更高版本。
 参考 https://github.com/emmetio/emmet 和 https://docs.emmet.io/abbreviations/syntax/ 。
 
 | 能力 | 当前范围 |
@@ -34,7 +34,7 @@ CSS 的 z-index 只接受无单位整数，opacity 只接受无单位数值或�
 
 ## 验证与对照
 
-`npm ci --ignore-scripts && npm run check` 运行 15 个关键回归测试（Wasm-GC 和 JS 各一次）、两种 CLI、公共 SDK 与 TypeScript 类型、stdin/JSONL、配置文件、选区替换及 Unicode 光标检查。另通过 `npm run check:package` 从真实 Mooncakes ZIP 创建双后端消费者，并从 npm tgz 直接运行 SDK、CLI 和独立类型消费者。
+`npm ci --ignore-scripts && npm run check` 运行 22 个核心回归测试（Wasm-GC 和 JS 各一次）、两种 CLI、公共 SDK 与 TypeScript 类型、stdin/JSONL、配置文件、选区替换及 Unicode 光标检查。另通过 `npm run check:package` 从真实 Mooncakes ZIP 创建双后端消费者，并从 npm tgz 直接运行 SDK、CLI 和独立类型消费者。CI 在 Windows/Linux 上执行这些流程。
 
 `scripts/compare-upstream.mjs` 调用锁定的 npm 开发依赖 Emmet 2.4.11，实时比较 10 个 HTML、6 个 CSS、5 个上下文与包裹用例，覆盖层级、分组、编号、混合内容、显式默认属性、Unicode、多值、颜色及嵌套重复的最后节点填充。HTML 关闭格式化并将上游编辑器占位替换为默认文本；CSS 将上游浮点默认单位设为 px，与本库规则一致，仅忽略声明之间的换行。属性、结构、值、单位及顺序必须一致。
 

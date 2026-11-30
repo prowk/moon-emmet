@@ -31,7 +31,13 @@ HTML options 支持 pretty、indent、xhtml、context、snippets。SDK 的 snipp
 
 ## 本地构建和分发
 
-项目仍处于首次发布 v0.1.0 的 MVP 开发阶段，尚未发布 npm 包。源码使用者执行 `npm run build` 后可从 `./index.mjs` 导入；同一入口包含 TypeScript 声明。`npm pack` 会先构建，再生成带编译核心的本地 tgz，安装这个本地包的消费者只需要 Node.js 22+：
+v0.1.0 SDK 通过 GitHub Release 的预编译 tgz 分发，没有发布到 npm 注册表。消费者只需 Node.js 22+，安装后可按包名导入：
+
+```powershell
+npm install https://github.com/prowk/moon-emmet/releases/download/v0.1.0/prowk-moon-emmet-0.1.0.tgz
+```
+
+源码使用者需要 MoonBit `1.0.0-rc1` 或以上工具链，执行 `npm run build` 后可从 `./index.mjs` 导入；同一入口包含 TypeScript 声明。`npm pack` 会先构建，再生成带编译核心的本地 tgz：
 
 ```powershell
 npm ci --ignore-scripts
