@@ -24,6 +24,7 @@ pub(all) struct Element {
 priv struct Parser {
   chars : Array[Char]
   snippets : Array[Snippet]
+  for_render : Bool
   mut pos : Int32
   mut count : Int32
 }

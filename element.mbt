@@ -67,9 +67,7 @@ fn Parser::element(
   }
   let attrs = default_attributes(tag)
   if snippet is Some(s) {
-    for (key, value) in s.attributes {
-      set_attribute(attrs, key, value)
-    }
+    attrs.append(s.attributes)
   }
   let mut text = match snippet {
     Some(s) => s.text
@@ -84,11 +82,8 @@ fn Parser::element(
         if value == "" {
           return Err(self.fail("选择器不能为空"))
         }
-        if op == '.' {
-          set_attribute(attrs, "class", Some(value))
-        } else {
-          set_attribute(attrs, "id", Some(value))
-        }
+        let key = if op == '.' { "class" } else { "id" }
+        attrs.push((key, Some(value)))
       }
       Some('[') =>
         match self.read_attributes(attrs) {
@@ -107,12 +102,22 @@ fn Parser::element(
   if self.count > 4096 {
     return Err(self.fail("节点数量超过限制"))
   }
+  // 公开解析结果保留紧凑属性表。含编号名的元素要等到每次渲染时才知道哪些声明重名。
+  let attributes = if self.for_render && has_numbered_key(attrs) {
+    attrs
+  } else {
+    let merged = []
+    for (key, value) in attrs {
+      set_attribute(merged, key, value)
+    }
+    merged
+  }
   Ok({
     tag,
     is_text: false,
     repeat_count: 1,
     explicit_repeat: false,
-    attributes: attrs,
+    attributes,
     text,
     literal_text: "",
     children: [],
@@ -196,7 +201,7 @@ fn Parser::read_attributes(
       }
       value = Some(out.to_string())
     }
-    set_attribute(attrs, key, value)
+    attrs.push((key, value))
     if self.peek() != Some(' ') && self.peek() != Some(']') {
       return Err(self.fail("属性之间需要空格"))
     }

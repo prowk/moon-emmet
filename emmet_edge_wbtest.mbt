@@ -214,15 +214,52 @@ test "编号后的属性名忽略大小写合并且后值覆盖" {
     Ok("<div data-1=\"new\"></div>"),
   )
   assert_eq(expand("p[data-$=x$ data-1=y$]"), Ok("<p data-1=\"y1\"></p>"))
+  // 同一原始名字的末次赋值可能跨过另一个编号属性，不能按首次位置判定优先级。
+  assert_eq(
+    expand("div[data-1=first data-$=middle DATA-1=last]*2"),
+    Ok(
+      "<div data-1=\"last\"></div><div data-1=\"last\" data-2=\"middle\"></div>",
+    ),
+  )
+  assert_eq(
+    expand("ul*2>li[data-$=first title=x][data-1=middle data-$=last$]"),
+    Ok(
+      "<ul><li data-1=\"last1\" title=\"x\"></li></ul><ul><li data-2=\"last2\" title=\"x\" data-1=\"middle\"></li></ul>",
+    ),
+  )
+  assert_eq(expand("p[data-1 data-$=middle data-1]"), Ok("<p data-1></p>"))
+  let snippets = [
+    Snippet::new("box", "div", attributes=[("data-1", Some("default"))]),
+  ]
+  assert_eq(
+    expand_with_options(
+      "box[data-$=middle data-1=last]",
+      Options::new(snippets~),
+    ),
+    Ok("<div data-1=\"last\"></div>"),
+  )
+  guard parse("div[data-1=first data-$=middle DATA-1=last]") is Ok(tree) else {
+    fail("应当返回紧凑的属性列表")
+  }
+  assert_eq(tree[0].attributes, [
+    ("data-1", Some("last")),
+    ("data-$", Some("middle")),
+  ])
 }
 
 ///|
 test "编号属性合并后光标只指向最终输出并保留转义" {
-  let result = expand_for_editor("p{中😀}+div[data-$=old data-1='']")
-  guard result is Ok(value) else { fail("属性合并应成功") }
   let prefix = "<p>中😀</p><div data-1=\""
-  assert_eq(value.html, prefix + "\"></div>")
-  assert_eq(value.tabstops, [prefix.length(), prefix.length() + 2])
+  for
+    source in [
+      "p{中😀}+div[data-$=old data-1='']", "p{中😀}+div[data-1=first data-$=old data-1='']",
+    ] {
+    guard expand_for_editor(source) is Ok(value) else {
+      fail("属性合并应成功")
+    }
+    assert_eq(value.html, prefix + "\"></div>")
+    assert_eq(value.tabstops, [prefix.length(), prefix.length() + 2])
+  }
   let overwritten = expand_for_editor("div[data-$='' data-1=new]")
   guard overwritten is Ok(value) else { fail("覆盖空属性应成功") }
   assert_eq(value.html, "<div data-1=\"new\"></div>")

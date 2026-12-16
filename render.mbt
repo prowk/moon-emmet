@@ -101,22 +101,9 @@ fn Renderer::nodes(
         self.line(depth)
       }
       self.write("<" + tag)
-      // 编号可能使原本不同的属性名相同；先合并最终属性，再输出并计算光标。
-      let attributes : Array[(String, String?)] = []
-      for (key, value) in node.attributes {
-        let key = match numbered(key, index, total) {
-          Ok(v) => v
-          Err(e) => return Err(e)
-        }
-        let value = match value {
-          Some(v) =>
-            match numbered(v, index, total) {
-              Ok(v) => Some(v)
-              Err(e) => return Err(e)
-            }
-          None => None
-        }
-        set_attribute(attributes, key, value)
+      let attributes = match resolve_attributes(node.attributes, index, total) {
+        Ok(v) => v
+        Err(e) => return Err(e)
       }
       for (key, value) in attributes {
         self.write(" " + key)
@@ -125,7 +112,11 @@ fn Renderer::nodes(
           if self.collect_stops && v == "" {
             self.stops.push(self.length)
           }
-          self.write(escape_html(v) + "\"")
+          let value = match numbered(v, index, total) {
+            Ok(v) => v
+            Err(e) => return Err(e)
+          }
+          self.write(escape_html(value) + "\"")
         }
       }
       if is_void(tag) {
@@ -193,7 +184,12 @@ fn render_expansion(
     })
   }
   let nodes = match
-    parse(input, snippets=options.snippets, context=options.context) {
+    parse_tree(
+      input,
+      snippets=options.snippets,
+      context=options.context,
+      for_render=true,
+    ) {
     Ok(v) => v
     Err(e) => return Err(e)
   }

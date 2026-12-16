@@ -102,6 +102,16 @@ pub fn parse(
   snippets~ : Array[Snippet] = [],
   context~ : String = "",
 ) -> Result[Array[Element], ExpansionError] {
+  parse_tree(input, snippets~, context~, for_render=false)
+}
+
+///|
+fn parse_tree(
+  input : String,
+  snippets~ : Array[Snippet],
+  context~ : String,
+  for_render~ : Bool,
+) -> Result[Array[Element], ExpansionError] {
   if context.length() > 128 ||
     !context.to_array().all(is_name) ||
     (context != "" && context[0] >= '0' && context[0] <= '9') {
@@ -127,7 +137,7 @@ pub fn parse(
       message: "输入长度应为 1 到 8192 个字符",
     })
   }
-  let p = Parser::{ chars, snippets, pos: 0, count: 0, }
+  let p = Parser::{ chars, snippets, for_render, pos: 0, count: 0, }
   let result = match p.sequence(context, 0) {
     Ok(v) => v
     Err(e) => return Err(e)
