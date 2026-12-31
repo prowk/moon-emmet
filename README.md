@@ -1,13 +1,13 @@
 # Moon Emmet
 
-MoonBit 原生的 Emmet 风格 HTML/CSS 缩写引擎，首个发行版本为 `v0.1.0`。核心只依赖 MoonBit 标准库，源码构建要求 `moonc >= 1.0.0-rc1`。
+MoonBit 原生的 Emmet 风格 HTML/CSS 缩写引擎，当前发行版本为 `v0.1.1`。核心只依赖 MoonBit 标准库，源码构建要求 `moonc >= 1.0.0-rc3`。
 面向编辑器、在线 IDE、网页开发工具提供可复用库、CLI 和 ESM 导出。
 
 可用于编辑器插件中的缩写展开和文本包裹，也可用 stdin/JSONL 管道批量生成 HTML/CSS。JavaScript/TypeScript SDK 接受普通对象，返回文本与光标位置；本地打包后的 SDK 内置编译核心，使用者无需安装 MoonBit。
 
 ## 环境准备
 
-源码运行需要 Git 和 MoonBit（`moonc >= 1.0.0-rc1`）；JS 示例、SDK 和 CLI 需要 Node.js 22+；完整开发检查另外需要 Python 3.12+。从 [MoonBit 官方下载页](https://www.moonbitlang.com/download)安装或升级工具链，重新打开终端后先检查：
+源码运行需要 Git 和 MoonBit（`moonc >= 1.0.0-rc3`）；JS 示例、SDK 和 CLI 需要 Node.js 22+；完整开发检查另外需要 Python 3.12+。从 [MoonBit 官方下载页](https://www.moonbitlang.com/download)安装或升级工具链，重新打开终端后先检查：
 
 ```powershell
 moonc -v
@@ -15,16 +15,16 @@ moon version --all
 node --version
 ```
 
-编译器与标准库应使用同一版本，固定验证版本见 [toolchain.json](toolchain.json)。若仍显示 `0.10.x`，请检查 PATH 中的旧安装；`moon add` 安装的是库，不会升级编译器。下文命令使用 PowerShell 语法，推荐 PowerShell 7；缩写使用单引号，以保留 `$` 等字符。
+编译器与标准库应使用同一版本，固定验证版本见 [toolchain.json](toolchain.json)。若仍显示 `0.10.x`、RC1 或 RC2，请检查 PATH 中的旧安装；`moon add` 安装的是库，不会升级编译器。下文命令使用 PowerShell 语法，推荐 PowerShell 7；缩写使用单引号，以保留 `$` 等字符。
 
 ## 安装
 
-下面安装的是已发布的 `0.1.0`；`main` 分支包含尚未发布的属性编号覆盖修复和更完整的 CLI 测试。需要本次修复时，请按“运行源码示例”克隆 `main`。
+[Mooncakes 模块](https://mooncakes.io/docs/prowk/moon-emmet)和 [GitHub Release](https://github.com/prowk/moon-emmet/releases/tag/v0.1.1) 均以 `0.1.1` 为例。该版本已修复编号属性的覆盖顺序。
 
 MoonBit 工程中安装库：
 
 ```powershell
-moon add prowk/moon-emmet@0.1.0
+moon add prowk/moon-emmet@0.1.1
 ```
 
 首次使用可以从空目录创建一个完整消费者：
@@ -32,7 +32,7 @@ moon add prowk/moon-emmet@0.1.0
 ```powershell
 moon new emmet-demo --user local
 cd emmet-demo
-moon add prowk/moon-emmet@0.1.0
+moon add prowk/moon-emmet@0.1.1
 ```
 
 将 `cmd/main/moon.pkg` 改为：
@@ -72,7 +72,7 @@ moon run cmd/main --target js
 mkdir moon-emmet-node-demo
 cd moon-emmet-node-demo
 npm init -y
-npm install https://github.com/prowk/moon-emmet/releases/download/v0.1.0/prowk-moon-emmet-0.1.0.tgz
+npm install https://github.com/prowk/moon-emmet/releases/download/v0.1.1/prowk-moon-emmet-0.1.1.tgz
 npx moon-emmet --css 'm10-20+c#fff'
 ```
 
@@ -94,7 +94,7 @@ console.log(wrapText('p', '价格 $5 < 10'));
 
 运行 `node demo.mjs`，第一项结果应包含两个 li 元素，第二项应包含 `<p>价格 $5 &lt; 10</p>`，两者均为 `ok: true`。
 
-SDK 包通过 GitHub Release 分发，没有发布到 npm 注册表；它不依赖消费者本机的 MoonBit 工具链。发行文件及校验值见 [v0.1.0 Release](https://github.com/prowk/moon-emmet/releases/tag/v0.1.0)。
+SDK 包通过 GitHub Release 分发，没有发布到 npm 注册表；它不依赖消费者本机的 MoonBit 工具链。发行文件及校验值见 [v0.1.1 Release](https://github.com/prowk/moon-emmet/releases/tag/v0.1.1)。
 
 ## 运行源码示例
 
@@ -105,7 +105,7 @@ git clone --branch main --depth 1 https://github.com/prowk/moon-emmet.git
 cd moon-emmet
 ```
 
-若要复现首个发行版本，将克隆命令的 `main` 改成 `v0.1.0`；该标签不包含尚未发布的修复。
+若要复现当前发行版本，将克隆命令的 `main` 改成 `v0.1.1`。
 
 ```powershell
 moon run cmd/emmet -- --pretty 'nav>ul>li.item$*3>a{链接$}'
@@ -205,7 +205,7 @@ JSONL 每行接受 `{id?,source,options?}`，返回带 id 的结果；一条记�
 
 ## 开发检查
 
-固定验证环境：moonc/core `1.0.0-rc1+3c0520448`、moon `0.1.20261126`、Node.js 22 和 Python 3.12+。检查脚本会拒绝低于 `1.0.0-rc1` 的编译器；CI 在 Windows 与 Linux 上运行。
+固定验证环境：moonc/core `1.0.0-rc3+59b6157b9`、moon `0.1.20261218`、Node.js 22 和 Python 3.12+。检查脚本会拒绝低于 `1.0.0-rc3` 的编译器；CI 在 Windows、macOS 与 Linux 上运行。
 
 ```powershell
 npm ci --ignore-scripts

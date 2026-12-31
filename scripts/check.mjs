@@ -6,8 +6,11 @@ const moon = process.platform === 'win32' ? 'moon.exe' : 'moon';
 for (const args of [
   ['fmt', '--check'],
   ['check', '--deny-warn'],
-  ['test', '--deny-warn'],
+  ['check', '--target', 'js', '--deny-warn'],
+  ['test', '--target', 'wasm-gc', '--deny-warn'],
   ['test', '--target', 'js', '--deny-warn'],
+  ['test', '--target', 'wasm-gc', '--release', '--deny-warn'],
+  ['test', '--target', 'js', '--release', '--deny-warn'],
   ['build', 'bridge', '--target', 'js', '--release'],
   ['build', 'cmd/emmet', '--target', 'js', '--release'],
   ['build', 'cmd/emmet', '--target', 'wasm-gc', '--release'],

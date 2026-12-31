@@ -31,19 +31,19 @@ HTML options 支持 pretty、indent、xhtml、context、snippets。SDK 的 snipp
 
 ## 本地构建和分发
 
-v0.1.0 SDK 通过 GitHub Release 的预编译 tgz 分发，没有发布到 npm 注册表。消费者只需 Node.js 22+，安装后可按包名导入：
+v0.1.1 SDK 通过 GitHub Release 的预编译 tgz 分发，没有发布到 npm 注册表。消费者只需 Node.js 22+，安装后可按包名导入：
 
 ```powershell
-npm install https://github.com/prowk/moon-emmet/releases/download/v0.1.0/prowk-moon-emmet-0.1.0.tgz
+npm install https://github.com/prowk/moon-emmet/releases/download/v0.1.1/prowk-moon-emmet-0.1.1.tgz
 ```
 
-源码使用者需要 MoonBit `1.0.0-rc1` 或以上工具链，执行 `npm run build` 后可从 `./index.mjs` 导入；同一入口包含 TypeScript 声明。`npm pack` 会先构建，再生成带编译核心的本地 tgz：
+源码使用者需要 MoonBit `1.0.0-rc3` 或以上工具链，执行 `npm run build` 后可从 `./index.mjs` 导入；同一入口包含 TypeScript 声明。`npm pack` 会先构建，再生成带编译核心的本地 tgz：
 
 ```powershell
 npm ci --ignore-scripts
 npm pack --cache _build/npm-cache --pack-destination _build
 # 在另一个工程中安装上一步实际生成的 tgz
-npm install 'C:/path/to/prowk-moon-emmet-0.1.0.tgz'
+npm install 'C:/path/to/prowk-moon-emmet-0.1.1.tgz'
 ```
 
 `private:true` 保留，构建与打包不执行 npm 发布。浏览器也可直接导入文件入口；示例由 `npm run serve` 启动。源码构建需要 MoonBit，tgz 中的运行时不需要 MoonBit、TypeScript 或 Emmet 对照依赖。

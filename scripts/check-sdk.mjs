@@ -8,6 +8,8 @@ import { expandHtml, expandCss, expandForEditor, wrapText, wrapSelection,
 assert.equal(expandHtml('box', { snippets: [{ name: 'box', tag: 'section', attributes: { class: 'card', hidden: null } }] }).html,
   '<section class="card" hidden></section>');
 assert.equal(expandForEditor('.row', { context: 'tr' }).html, '<td class="row"></td>');
+assert.deepEqual(expandForEditor("div[data-1=first data-$=middle DATA-1='']"),
+  { ok: true, html: '<div data-1=""></div>', tabstops: [13, 15] });
 assert.equal(wrapText('p', '价格 $5 < 10').html, '<p>价格 $5 &lt; 10</p>');
 const wrapped = wrapSelection('中😀正文结尾', 3, 5, 'a');
 assert.equal(wrapped.text, '中😀<a href="">正文</a>结尾');

@@ -46,6 +46,7 @@ def main():
 test "从发布包使用公开接口" {
   let options = @engine.Options::new(snippets=[@engine.Snippet::new("box", "section")])
   assert_eq(@engine.expand_with_options("box>p{hello}", options), Ok("<section><p>hello</p></section>"))
+  assert_eq(@engine.expand("div[data-1=first data-$=middle DATA-1=last]"), Ok("<div data-1=\\"last\\"></div>"))
   assert_eq(@engine.expand_css("m10-20+c#fff"), Ok("margin: 10px 20px;\\ncolor: #fff;"))
   let result = @engine.expand_for_editor("a")
   guard result is Ok(value) else { fail("展开失败") }

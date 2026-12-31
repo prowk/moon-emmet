@@ -32,7 +32,7 @@ fn main {
     match args[i] {
       "--help" | "-h" => {
         println(
-          "Moon Emmet v0.1.0\n用法: emmet [--pretty] [--xhtml] [--css | --editor] [--json] '缩写'\n示例: --css 'm10-20+c#fff'\n错误以 JSON 输出，offset 为 Unicode 字符序号；退出码: 0 成功，1 展开失败，2 参数错误。",
+          "Moon Emmet v0.1.1\n用法: emmet [--pretty] [--xhtml] [--css | --editor] [--json] '缩写'\n示例: --css 'm10-20+c#fff'\n错误以 JSON 输出，offset 为 Unicode 字符序号；退出码: 0 成功，1 展开失败，2 参数错误。",
         )
         return
       }
