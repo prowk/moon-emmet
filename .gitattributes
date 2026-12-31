@@ -1,0 +1,2 @@
+# MoonBit 生成的接口文件使用 LF，避免 Windows 检出后仅因换行变化阻止打包。
+*.mbti text eol=lf
