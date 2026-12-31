@@ -22,4 +22,4 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: node scripts/check.mjs
       - run: moon coverage analyze -p prowk/moon-emmet -- -f summary
-      - run: python scripts/check-package.py
+      - run: npm run check:package

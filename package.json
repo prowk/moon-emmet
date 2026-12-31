@@ -50,7 +50,7 @@
     "demo": "npm run build && node examples/editor.mjs",
     "serve": "npm run build && node scripts/serve.mjs",
     "check:upstream": "npm run build && node scripts/compare-upstream.mjs",
-    "check:package": "python scripts/check-package.py",
+    "check:package": "node -e \"require('node:child_process').execFileSync(process.platform === 'win32' ? 'python.exe' : 'python3', ['scripts/check-package.py'], { stdio: 'inherit' })\"",
     "release:prepare": "node scripts/prepare-release.mjs"
   },
   "devDependencies": {
